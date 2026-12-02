@@ -50,7 +50,15 @@ Unter *Profil → Aus anderer App importieren* lässt sich ein CSV-Export einles
 
 - Bekannte Übungsnamen werden dem Katalog zugeordnet (`js/import.js`, `IMPORT_MAP`). Unbekannte Namen werden als eigene Übung angelegt, die Muskelgruppe schätzt die App anhand von Stichworten.
 - Notizen wie „liegend“, „Kurzhantel“ oder „Smith“ machen aus einer Einheit eine eigene Variante. So sieht ein Gerätewechsel nicht wie Kraftverlust aus.
-- Zeitübungen (Planke 30 s) und Cardio landen als Notiz am Training.
+- Cardio (z. B. Crosstrainer 5 min) wird als Cardio-Eintrag mit Dauer übernommen, Zeitübungen wie Planke 30 s als Notiz am Training.
 - Ein erneuter Import ersetzt die zuvor importierten Trainings, statt sie doppelt anzulegen.
 
 CSV-Dateien sind per `.gitignore` vom Repository ausgeschlossen, damit persönliche Trainingsdaten nicht öffentlich werden.
+
+## Cardio
+
+Laufband, Crosstrainer, Ergometer, Rudergerät, Stairmaster usw. stehen im Katalog (Filter „Cardio“) und lassen sich in Pläne aufnehmen. Erfasst werden Minuten und optional Kilometer statt Sätzen. Eigene Übungen der Art „Cardio“ brauchen keine Muskelgruppe.
+
+## Updates und Daten
+
+Die Daten liegen im `localStorage` unter `formkurve.v1` und bleiben bei Updates erhalten. Bei jeder neuen App-Version (`APP_VERSION` in `js/util.js`) legt die App vorher eine Kopie unter `formkurve.v1.backup` ab. Kann der Speicher nicht gelesen werden, überschreibt die App nichts.

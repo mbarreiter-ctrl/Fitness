@@ -266,3 +266,8 @@ label.f { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2)
 .grid3 > .card + .card, .grid2 > .card + .card { margin-top: 0; }
 .set-row.head span { text-align: center; }
 .grid3 .stat .v { font-size: 22px; }
+.cardio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.cardio-row label span { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 2px 5px; }
+.cardio-row input { width: 100%; text-align: center; border: 0; border-radius: 12px; padding: 12px 4px; background: var(--card-2); font-weight: 800; font-size: 18px; }
+.cardio-row input:focus { outline: 2px solid var(--lavender-deep); }
+.num-sm { width: 58px !important; padding: 8px !important; text-align: center; }

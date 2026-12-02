@@ -69,11 +69,15 @@ const IMPORT_MAP = {
   'seitbeugen mit kurzhantel': 'imp:seitbeugen_kh',
   'pull ups am gravitron-gerät stehend': 'klimmzug_maschine',
   'hüftadduktion stehend am kabelzug': 'imp:adduktion_kabel',
-  'crosstrainer': 'cardio',
-  'stairmaster': 'cardio',
-  'laufband': 'cardio',
-  'fahrradergometer': 'cardio',
-  'rudergerät': 'cardio',
+  'crosstrainer': 'crosstrainer',
+  'stairmaster': 'stairmaster',
+  'treppensteiger': 'stairmaster',
+  'laufband': 'laufband',
+  'fahrradergometer': 'ergometer',
+  'ergometer': 'ergometer',
+  'rudergerät': 'rudergeraet',
+  'stepper': 'stepper',
+  'seilspringen': 'seilspringen',
 };
 
 /* Für unbekannte Namen: Muskelgruppe anhand von Stichworten raten */
@@ -139,6 +143,7 @@ function makeVariant(exId, label, equip, customs) {
 function detectFlags(workouts, exLookup) {
   const byEx = {};
   for (const w of workouts) for (const e of w.entries) {
+    if (!e.sets.length) continue;
     (byEx[e.exId] ||= []).push({ wid: w.id, t: w.t, top: Math.max(...e.sets.map(x => x.kg || 0)), sets: e.sets });
   }
   const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -232,7 +237,7 @@ function buildImport(text) {
     const note = ci.note >= 0 ? String(r[ci.note] || '').trim() : '';
     const tm = ci.time >= 0 ? String(r[ci.time] || '').match(/(\d{1,2}):(\d{2})/) : null;
     const minutesOfDay = tm ? +tm[1] * 60 + +tm[2] : null;
-    const day = (days[key] ||= { y, m, d, entries: {}, order: [], times: [], notes: [], cardio: [] });
+    const day = (days[key] ||= { y, m, d, entries: {}, order: [], times: [], notes: [], cardio: [], cardioEntries: [] });
     if (minutesOfDay !== null) day.times.push(minutesOfDay);
 
     let id = resolveImportExercise(name);
@@ -240,8 +245,14 @@ function buildImport(text) {
     const kg = ci.kg >= 0 ? num(r[ci.kg]) : NaN;
     const dur = note.match(/dauer\s*(\d+)\s*(min|s)/i);
 
-    if (id === 'cardio') {
-      day.cardio.push(`${name}${dur ? ' ' + dur[1] + ' ' + dur[2] : ''}`);
+    if (id === 'cardio' || EX_BY_ID[id]?.type === 'cardio') {
+      const minutes = dur ? (dur[2].toLowerCase() === 's' ? Math.max(1, Math.round(+dur[1] / 60)) : +dur[1]) : (reps > 0 ? reps : 0);
+      if (id === 'cardio') {
+        id = 'imp_' + slug(name);
+        customs[id] ||= { id, name, equip: 'Cardio-Gerät', primary: [], secondary: [], type: 'cardio', bw: false, inc: 0, custom: true };
+      }
+      if (minutes > 0) day.cardioEntries.push({ exId: id, cardio: { minutes }, sets: [] });
+      else day.cardio.push(name);
       continue;
     }
     if (!(reps > 0)) {
@@ -289,12 +300,12 @@ function buildImport(text) {
 
   const workouts = [];
   for (const [key, day] of Object.entries(days)) {
-    if (!day.order.length && !day.cardio.length) continue;
+    if (!day.order.length && !day.cardioEntries.length) continue;
     const times = day.times.sort((a, b) => a - b);
     const start = times.length ? times[0] : 18 * 60;
     const span = times.length ? times[times.length - 1] - times[0] : 0;
     const t = new Date(day.y, day.m - 1, day.d, Math.floor(start / 60), start % 60).getTime();
-    const entries = day.order.map(id => ({ exId: id, sets: day.entries[id], ...(day.entryNotes[id] ? { note: day.entryNotes[id] } : {}) }));
+    const entries = day.cardioEntries.concat(day.order.map(id => ({ exId: id, sets: day.entries[id], ...(day.entryNotes[id] ? { note: day.entryNotes[id] } : {}) })));
     // Name aus den trainierten Muskeln ableiten
     let lower = 0, upper = 0, core = 0;
     for (const e of entries) for (const mm of exLookup(e.exId).primary) {

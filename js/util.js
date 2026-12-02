@@ -20,17 +20,32 @@ function emptyState() {
   };
 }
 
+const APP_VERSION = 4;
+let storageBroken = false;
+
 function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return emptyState(); }
+  if (!raw) return emptyState();
   try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) return emptyState();
-    return Object.assign(emptyState(), JSON.parse(raw));
+    const st = Object.assign(emptyState(), JSON.parse(raw));
+    st.meta = Object.assign({ lastLevelCheck: 0, seenBadges: [] }, st.meta);
+    // Vor jedem App-Update eine Sicherheitskopie der bisherigen Daten ablegen
+    if (st.meta.appVersion !== APP_VERSION) {
+      try { localStorage.setItem(`${STORE_KEY}.backup`, raw); } catch (e) {}
+      st.meta.appVersion = APP_VERSION;
+    }
+    return st;
   } catch (e) {
+    // Daten nicht lesbar: nichts überschreiben, Rohdaten sichern
+    storageBroken = true;
+    try { localStorage.setItem(`${STORE_KEY}.unreadable-${Date.now()}`, raw); } catch (e2) {}
     return emptyState();
   }
 }
 
 function saveState() {
+  if (storageBroken) return; // niemals unlesbare Daten überschreiben
   try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { console.warn('Speichern fehlgeschlagen', e); }
 }
 

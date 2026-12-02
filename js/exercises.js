@@ -20,7 +20,7 @@ const MUSCLES = {
 
 const EQUIP_INC = {
   'Langhantel': 2.5, 'Kurzhantel': 2, 'Maschine': 2.5, 'Kabelzug': 2.5,
-  'SZ-Stange': 2.5, 'Kettlebell': 4, 'Körpergewicht': 2.5, 'Multipresse': 2.5, 'Band': 0,
+  'SZ-Stange': 2.5, 'Kettlebell': 4, 'Körpergewicht': 2.5, 'Multipresse': 2.5, 'Band': 0, 'Cardio-Gerät': 0,
 };
 
 const RAW_EXERCISES = [
@@ -170,6 +170,19 @@ const RAW_EXERCISES = [
   ['kh_kreuzheben', 'Kurzhantel-Kreuzheben', 'Kurzhantel', ['gesaess', 'beinbeuger'], ['ruecken_u', 'quad'], 'c'],
   ['kh_rdl', 'Rumänisches Kreuzheben (Kurzhantel)', 'Kurzhantel', ['beinbeuger', 'gesaess'], ['ruecken_u'], 'c'],
   ['sled_push', 'Schlitten schieben', 'Maschine', ['quad', 'gesaess'], ['waden'], 'c'],
+
+  // Cardio (wird mit Dauer statt Sätzen erfasst)
+  ['laufband', 'Laufband', 'Cardio-Gerät', [], [], 'cardio'],
+  ['laufband_gehen', 'Laufband – Gehen mit Steigung', 'Cardio-Gerät', [], [], 'cardio'],
+  ['crosstrainer', 'Crosstrainer', 'Cardio-Gerät', [], [], 'cardio'],
+  ['ergometer', 'Fahrradergometer', 'Cardio-Gerät', [], [], 'cardio'],
+  ['liegeergometer', 'Liegeergometer', 'Cardio-Gerät', [], [], 'cardio'],
+  ['spinning', 'Spinning-Rad', 'Cardio-Gerät', [], [], 'cardio'],
+  ['rudergeraet', 'Rudergerät', 'Cardio-Gerät', [], [], 'cardio'],
+  ['stairmaster', 'Stairmaster / Treppensteiger', 'Cardio-Gerät', [], [], 'cardio'],
+  ['stepper', 'Stepper', 'Cardio-Gerät', [], [], 'cardio'],
+  ['airbike', 'Air Bike', 'Cardio-Gerät', [], [], 'cardio'],
+  ['seilspringen', 'Seilspringen', 'Körpergewicht', [], [], 'cardio'],
 ];
 
 const EXERCISES = RAW_EXERCISES.map(([id, name, equip, primary, secondary, type, bw]) => ({

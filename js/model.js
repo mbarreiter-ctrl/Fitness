@@ -63,6 +63,20 @@ function exerciseHistory(exId) {
   return out.sort((a, b) => a.t - b.t);
 }
 
+function isCardio(exOrId) { return (typeof exOrId === 'string' ? exById(exOrId) : exOrId).type === 'cardio'; }
+
+/* Cardio-Einheiten einer Übung (Dauer statt Sätze) */
+function cardioHistory(exId) {
+  const out = [];
+  for (const w of S.workouts) for (const e of w.entries) {
+    if (e.exId === exId && e.cardio?.minutes > 0) out.push({ t: w.t, minutes: e.cardio.minutes, km: e.cardio.km || null, note: e.note || '' });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+function workoutCardioMinutes(w) {
+  return w.entries.reduce((a, e) => a + (e.cardio?.minutes || 0), 0);
+}
+
 function trainedExerciseIds() {
   const ids = new Set();
   for (const w of S.workouts) for (const e of w.entries) if (e.sets.some(s => s.reps > 0)) ids.add(e.exId);
@@ -286,7 +300,7 @@ function weeklyStreak() {
 /* XP und Level – vollständig aus den Daten berechnet */
 function computeXP() {
   let xp = 0;
-  for (const w of S.workouts) xp += 40 + Math.min(workoutSetCount(w), 30) * 3;
+  for (const w of S.workouts) xp += 40 + Math.min(workoutSetCount(w), 30) * 3 + Math.round(Math.min(workoutCardioMinutes(w), 90) * 0.5);
   for (const a of S.activities) xp += Math.round(Math.min(a.minutes, 120) * 0.6);
   xp += allPRs().length * 20;
   xp += S.bodyweights.length * 5;
